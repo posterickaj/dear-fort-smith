@@ -1,0 +1,418 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+type ProjectItem = {
+    title: string;
+    status: string;
+    description: string;
+    url?: string;
+    linkLabel?: string;
+    coverageUrl?: string;
+    coverageLabel?: string;
+    image?: string;
+    imageAlt?: string;
+};
+
+const projects: ProjectItem[] = [
+    {
+        title: 'NWA Finance Decoder',
+        status: 'Live',
+        description:
+                'A comparison of the financials of Fayetteville, Springdale, Bentonville, Siloam Springs, and Fort Smith.',
+        url: 'https://aaroncaldwell.us/arkansas_financial_decoder/',
+    },
+    {
+        title: 'Fort Smith Frontage Levy Calculator',
+        status: 'Live',
+        description:
+                'A calculator for estimating how a frontage-based water billing structure could affect monthly water bills.',
+        url: 'https://fswatercalc.com/',
+    },
+    {
+        title: 'Frontage Levy Slide Deck',
+        status: 'Live',
+        description:
+                'The full presentation explaining the water billing proposal, fixed infrastructure costs, and frontage-based pricing logic.',
+        url: 'https://docs.google.com/presentation/d/1GMZU_PEcrNZK8DgDXeY_SoCR5la8GR1QDsSA2rheA1U/edit?usp=sharing',
+    },
+    {
+        title: 'Reflectors',
+        status: 'Active',
+        description:
+                'I distribute personal reflectors which can be clipped to clothing to improve visibility. Fort Smith Police cruisers carry them to give to vulnerable road users at night. I also give them out on Halloween.',
+        coverageUrl:
+                'https://www.strongtowns.org/journal/2026-7-1-the-reflector-that-started-a-conversation',
+        coverageLabel: 'Strong Towns',
+    },
+    {
+        title: 'The Death of a Child Is Not a Fluke',
+        status: 'Published',
+        description:
+                'An op-ed about roadway danger, budgeting priorities, and the consequences of reproducing deadly street designs.',
+        url: 'https://talkbusiness.net/2025/09/the-death-of-a-child-is-not-a-fluke/',
+        linkLabel: 'Open op-ed',
+    },
+    {
+        title: 'LVT / Single-Tax Proposal',
+        status: 'Pending legislation',
+        description:
+                'A citywide split-rate taxation proposal to shift the property tax burden from improvements toward land, subject to state constitutional reform.',
+        url: '',
+    },
+    {
+        title: 'School Drop-Off Analysis',
+        status: 'Potential 2028 Project',
+        description:
+                'A proposed analysis comparing school drop-off procedures in the Fort Smith metro by safety, cost, throughput, and speed.',
+        url: '',
+    },
+    {
+        title: 'single.stair AR',
+        status: 'Pending',
+        description:
+                'A state-level fire code review effort focused on small buildings, old buildings, and code reform.',
+        url: '',
+    },
+    {
+        title: 'Project Right-Of-Way',
+        status: 'Cancelled',
+        description:
+                'A proposed Fort Smith safety task force involving residents, police, streets, and planning staff.',
+        url: '',
+    },
+    {
+        title: 'Fort Smith Community Calendar',
+        status: 'Cancelled',
+        description: 'A public calendar for Fort Smith events and civic activity.',
+    },
+    {
+        title: 'Escape from Arkansas',
+        status: 'Cancelled',
+        description:
+                'A small-team video game project reviving an older genre of games, built around crossing Arkansas.',
+        url: '',
+    },
+];
+
+const statusClass = (status: string) => {
+    if (status === 'Cancelled') return 'is-cancelled';
+    if (/^(Pending|Potential)\b/i.test(status)) return 'is-pending';
+    return '';
+};
+
+const projectGroups = [
+    {
+        label: 'Active and published projects',
+        muted: false,
+        items: projects.filter((project) => !statusClass(project.status)),
+    },
+    {
+        label: 'Pending and cancelled projects',
+        muted: true,
+        items: projects.filter((project) => !!statusClass(project.status)),
+    },
+];
+
+const reportUrl: string | undefined = undefined;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <BaseHead
+            title="Math | Dear Fort Smith,"
+            description="Fiscal Geography and other civic research, tools and projects from Dear Fort Smith."
+        />
+    </head>
+    <body>
+        <Header />
+        <main>
+            <h1>Math</h1>
+
+            <section class="flagship" aria-labelledby="fiscal-geography">
+                <div class="flagship-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18 M7 17V11 M12 17V7 M17 17V4" />
+                    </svg>
+                </div>
+                <div class="flagship-copy">
+                    <p class="eyebrow">Research report</p>
+                    <h2 id="fiscal-geography">Fiscal Geography</h2>
+                    <p>An analysis of the economic productivity of 19 Fort Smith retail districts, comparing land use, property values, sales tax revenue and other measures of fiscal performance.</p>
+                    {reportUrl ? (
+                        <a class="report-link" href={reportUrl}>Read the report →</a>
+                    ) : (
+                        <p class="report-pending">Report coming soon.</p>
+                    )}
+                </div>
+            </section>
+
+            {projectGroups.map((group) => (
+                <section class:list={['project-section', { 'muted-section': group.muted }]} aria-label={group.label}>
+                    {group.muted && <h2 class="section-heading">Pending &amp; cancelled projects</h2>}
+                    <div class="project-grid">
+                        {group.items.map((project) => (
+                            <article class:list={["project-card", statusClass(project.status)]}>
+                                <p class="status">{project.status}</p>
+                                <h2>{project.title}</h2>
+                                {project.image && (
+                                    <img class="project-image" src={project.image}
+                                        alt={project.imageAlt ?? ''} loading="lazy" />
+                                )}
+                                <p class="project-description">{project.description}</p>
+                                <div class="project-actions">
+                                    {project.url && (
+                                        <a href={project.url}
+                                            target={project.url.startsWith('https://') ? '_blank' : undefined}
+                                            rel={project.url.startsWith('https://') ? 'noopener noreferrer' : undefined}>
+                                            {project.linkLabel ?? 'Open project'} →
+                                        </a>
+                                    )}
+                                    {project.coverageUrl && (
+                                        <a href={project.coverageUrl} target="_blank" rel="noopener noreferrer">
+                                            Featured by {project.coverageLabel ?? 'another publication'} →
+                                        </a>
+                                    )}
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+            ))}
+        </main>
+        <Footer />
+    </body>
+</html>
+
+<style>
+    main {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+    }
+
+    h1 {
+        margin: 0 0 1.5rem;
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        line-height: 1.1;
+        color: var(--text);
+    }
+
+    .flagship {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr);
+        align-items: center;
+        gap: 2rem;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #777;
+        border-radius: 16px;
+        background: #c6c6c6;
+        color: #242424;
+        box-shadow: var(--box-shadow);
+        overflow: visible;
+    }
+
+    .flagship-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: visible;
+    }
+
+    .flagship-icon svg {
+        width: min(100%, 145px);
+        height: auto;
+    }
+
+    .flagship h2 {
+        margin: 0 0 0.6rem;
+        color: #242424;
+        font-size: clamp(1.8rem, 4vw, 3rem);
+        line-height: 1.1;
+    }
+
+    .flagship p {
+        margin: 0 0 0.8rem;
+        color: #363636;
+        line-height: 1.5;
+    }
+
+    .flagship .eyebrow, .status {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+    }
+
+    .flagship .report-pending {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+
+    .report-link {
+        display: inline-block;
+        color: #242424;
+        font-weight: 800;
+        text-decoration: underline;
+    }
+
+    .project-section {
+        overflow: visible;
+    }
+
+    .muted-section {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #565656;
+    }
+
+    .section-heading {
+        margin: 0 0 1rem;
+        color: #b5b5b5;
+        font-size: 1.2rem;
+        line-height: 1.3;
+    }
+
+    .project-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        overflow: visible;
+    }
+
+    .project-card {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 1.25rem;
+        border: 1px solid #535353;
+        border-radius: 14px;
+        background: #242424;
+        color: #eee;
+        box-shadow: var(--box-shadow);
+        overflow: visible;
+    }
+
+    .status {
+        color: #bcbcbc;
+        margin: 0 0 0.65rem;
+    }
+
+    .project-card h2 {
+        color: #eee;
+        font-size: 1.35rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+        margin: 0 0 0.75rem;
+    }
+
+    .project-description {
+        margin: 0 0 0.75rem;
+        color: #d2d2d2;
+        font-size: 0.98rem;
+        line-height: 1.5;
+    }
+
+    .project-image {
+        display: block;
+        width: 100%;
+        max-height: 200px;
+        object-fit: contain;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+    }
+
+    .project-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin-top: auto;
+        overflow: visible;
+    }
+
+    .project-actions a {
+        color: #eee;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        font-size: 0.95rem;
+    }
+
+    .project-actions a:hover {
+        color: #fff;
+    }
+
+    /* Visually de-emphasize unfinished and cancelled projects. */
+    .project-card.is-pending {
+        background: #383838;
+        border-color: #565656;
+        box-shadow: none;
+    }
+
+    .project-card.is-pending h2 {
+        color: #c6c6c6;
+    }
+
+    .project-card.is-pending .status,
+    .project-card.is-pending .project-description,
+    .project-card.is-pending .project-actions a {
+        color: #b5b5b5;
+    }
+
+    .project-card.is-cancelled {
+        background: #303030;
+        border-color: #484848;
+        box-shadow: none;
+    }
+
+    .project-card.is-cancelled h2 {
+        color: #b0b0b0;
+    }
+
+    .project-card.is-cancelled .status,
+    .project-card.is-cancelled .project-description,
+    .project-card.is-cancelled .project-actions a {
+        color: #a0a0a0;
+    }
+
+    a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+    }
+
+    @media (max-width: 900px) {
+        .project-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        main {
+            padding: 2rem 1rem;
+        }
+
+        .flagship {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            padding: 1.25rem;
+        }
+
+        .flagship-icon svg {
+            width: 72px;
+        }
+
+        .project-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

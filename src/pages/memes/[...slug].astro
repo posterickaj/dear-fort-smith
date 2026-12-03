@@ -1,0 +1,186 @@
+
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+    const memes = await getCollection('memes');
+
+    return memes
+        .filter((meme) => meme.data.heroImage)
+        .map((meme) => ({
+            params: { slug: meme.id },
+            props: meme,
+        }));
+}
+
+type Props = CollectionEntry<'memes'>;
+
+const meme = Astro.props;
+const { title, heroImage } = meme.data;
+
+const pageTitle = title
+    ? `${title} | Dear Fort Smith,`
+    : 'Meme | Dear Fort Smith,';
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <BaseHead
+            title={pageTitle}
+            description={title || 'A meme from Dear Fort Smith.'}
+            image={heroImage}
+        />
+    </head>
+
+    <body>
+        <Header />
+
+        <main>
+            <a class="back-link" href="/memes/">
+                ← Back to Memes
+            </a>
+
+            {title && <h1>{title}</h1>}
+
+            <div class="image-container">
+                <img
+                    src={heroImage}
+                    alt={title || 'Dear Fort Smith meme'}
+                />
+            </div>
+
+            <div class="actions">
+                <button id="copyButton" type="button">
+                    Copy link
+                </button>
+
+                <button id="shareButton" type="button" hidden>
+                    Share
+                </button>
+            </div>
+
+            <p id="status" aria-live="polite"></p>
+        </main>
+
+        <Footer />
+
+        <script>
+            const copyButton = document.getElementById('copyButton');
+            const shareButton = document.getElementById('shareButton');
+            const status = document.getElementById('status');
+
+            copyButton?.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(
+                        window.location.href
+                    );
+
+                    if (status) {
+                        status.textContent = 'Link copied!';
+                    }
+                } catch {
+                    if (status) {
+                        status.textContent =
+                            'Copy the URL from your address bar.';
+                    }
+                }
+            });
+
+            if (navigator.share && shareButton) {
+                shareButton.hidden = false;
+
+                shareButton.addEventListener('click', async () => {
+                    try {
+                        await navigator.share({
+                            title: document.title,
+                            url: window.location.href,
+                        });
+                    } catch {
+                        // Share cancelled or unavailable.
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>
+
+<style>
+    main {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        color: rgb(var(--accent-light));
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: clamp(1.4rem, 3vw, 2.2rem);
+        margin: 0 0 1.5rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .image-container {
+        display: flex;
+        justify-content: center;
+        overflow: visible;
+    }
+
+    .image-container img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 80vh;
+        object-fit: contain;
+        border-radius: 12px;
+        box-shadow: var(--box-shadow);
+    }
+
+    .actions {
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        overflow: visible;
+    }
+
+    button {
+        padding: 0.55rem 1.2rem;
+        border: 1px solid rgba(var(--accent-light), 0.22);
+        border-radius: 999px;
+        background: rgba(var(--accent), 0.2);
+        color: rgb(var(--accent-light));
+        font-weight: 800;
+        cursor: pointer;
+        overflow: visible;
+    }
+
+    button:hover {
+        background: rgba(var(--accent), 0.3);
+        color: var(--text);
+    }
+
+    #status {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+</style>

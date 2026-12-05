@@ -1,20 +1,18 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+    const memes = await getCollection('memes');
+
+    return memes.map((meme) => ({
+        params: { slug: meme.id },
+        props: {
+            destination: meme.data.heroImage
+                ? `/memes/${meme.id}/`
+                : '/memes/',
+        },
+    }));
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
-const { Content } = await render(post);
+return Astro.redirect(Astro.props.destination);
 ---
-
-<BlogPost {...post.data}>
-	<Content />
-</BlogPost>

@@ -6,7 +6,16 @@ import Header from '../components/Header.astro';
 const title = 'Maps | Dear Fort Smith,';
 const description = 'Maps and data projects from Dear Fort Smith,';
 
-const maps = [
+type MapItem = {
+        title: string;
+        description: string;
+        url: string;
+        image: string;
+        external?: boolean;
+        aiAssisted?: boolean;
+};
+
+const maps: MapItem[] = [
         {
                 title: 'Fort Smith Parking',
                 description:
@@ -16,12 +25,27 @@ const maps = [
 
         },
         {
-                title: 'Fort Smith, 1951',
+    title: 'Fort Smith Through History',
+    description:
+        'Shows the expansion of Fort Smith’s street network from 1886 to 1987. Hand-drawn, so there are imperfections.',
+    url: 'https://fortsmithstreethistory.netlify.app/',
+    image: '/images/maps/street-history-preview.png',
+},
+        {
+                title: 'Fort Smith Historical Maps',
                 description:
-                        'Shows Fort Smith before suburban expansion. Useful for seeing the compact city that existed before modern sprawl.',
-                url: 'https://1951fortsmith.netlify.app/',
-                image: '/images/maps/fort-smith-1951-preview.png',
-
+                        'An interactive archive of historical maps of Fort Smith from 1879 to 1987.',
+                url: 'https://fortsmith-historicalmaps.netlify.app/',
+                image: '/images/maps/historicalmaps.png',
+                aiAssisted: true,
+        },
+        {
+                title: 'Fort Smith Redlining',
+                description:
+                        'Shows how neighborhoods in Fort Smith were unjustly graded for lending risk, often based on race. C. 1935-1940.',
+                url: 'https://fortsmith-redlining.netlify.app/',
+                image: '/images/maps/redlining.png',
+                aiAssisted: true,
         },
         {
                 title: 'Fort Smith Traffic Heatmap',
@@ -155,18 +179,19 @@ const maps = [
                                                 <div class="map-content">
                                                         <div class="map-heading">
                                                                 <h2>{map.title}</h2>
-
-                                                                {map.external && (
-                                                                        <span class="external-pill">External</span>
+                                                        </div>
+                                                        <p>{map.description}</p>
+                                                        <div class="map-footer">
+                                                                <a class="open-map" href={map.url} target="_blank" rel="noopener noreferrer">
+                                                                        Open map →
+                                                                </a>
+                                                                {(map.external || map.aiAssisted) && (
+                                                                        <div class="map-badges">
+                                                                                {map.external && <span class="external-pill">External</span>}
+                                                                                {map.aiAssisted && <span class="ai-pill">AI-assisted</span>}
+                                                                        </div>
                                                                 )}
                                                         </div>
-
-                                                        <p>{map.description}</p>
-
-
-                                                        <a class="open-map" href={map.url} target="_blank" rel="noopener noreferrer">
-                                                                Open map →
-                                                        </a>
                                                 </div>
                                         </article>
                                 ))}
@@ -261,6 +286,7 @@ const maps = [
 
         .map-heading {
                 display: flex;
+                flex-wrap: wrap;
                 align-items: flex-start;
                 justify-content: space-between;
                 gap: 1rem;
@@ -275,22 +301,44 @@ const maps = [
                 overflow-wrap: anywhere;
         }
 
-.external-pill {
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.32rem 0.65rem;
-        border: 1px solid rgba(251, 191, 36, 0.45);
-        border-radius: 999px;
-        background: rgba(251, 191, 36, 0.16);
-        color: #fbbf24;
-        font-size: 0.72rem;
-        font-weight: 900;
-        line-height: 1;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-}
+        .map-badges {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.35rem;
+                flex-shrink: 0;
+                max-width: 100%;
+                margin-left: auto;
+                justify-content: flex-end;
+        }
+
+        .external-pill,
+        .ai-pill {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0.32rem 0.65rem;
+                border: 1px solid;
+                border-radius: 999px;
+                font-size: 0.72rem;
+                font-weight: 900;
+                line-height: 1;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                white-space: nowrap;
+        }
+
+        .external-pill {
+                border-color: rgba(251, 191, 36, 0.45);
+                background: rgba(251, 191, 36, 0.16);
+                color: #fbbf24;
+        }
+
+        .ai-pill {
+                border-color: rgba(147, 197, 253, 0.45);
+                background: rgba(147, 197, 253, 0.16);
+                color: #93c5fd;
+        }
 
         .map-content p {
                 margin: 0;
@@ -299,13 +347,21 @@ const maps = [
         }
 
 
-        .open-map {
-                margin-top: auto;
-                padding-top: 1.25rem;
-                color: rgb(var(--accent-light));
-                font-weight: 800;
-                text-decoration: none;
-        }
+.map-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+}
+
+.open-map {
+    color: rgb(var(--accent-light));
+    font-weight: 800;
+    text-decoration: none;
+}
 
         .open-map:hover {
                 color: var(--text);

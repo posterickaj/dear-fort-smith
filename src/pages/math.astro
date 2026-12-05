@@ -115,7 +115,8 @@ const projectGroups = [
     },
 ];
 
-const reportUrl: string | undefined = undefined;
+const reportYear = 2025;
+const reportUrl = `/reports/fiscal-geography${reportYear}.pdf`;
 ---
 
 <!doctype html>
@@ -139,14 +140,13 @@ const reportUrl: string | undefined = undefined;
                     </svg>
                 </div>
                 <div class="flagship-copy">
-                    <p class="eyebrow">Research report</p>
+                    <p class="eyebrow">Annual Research report</p>
                     <h2 id="fiscal-geography">Fiscal Geography</h2>
                     <p>An analysis of the economic productivity of 19 Fort Smith retail districts, comparing land use, property values, sales tax revenue and other measures of fiscal performance.</p>
-                    {reportUrl ? (
-                        <a class="report-link" href={reportUrl}>Read the report →</a>
-                    ) : (
-                        <p class="report-pending">Report coming soon.</p>
-                    )}
+<a class="report-link" href={reportUrl}
+    target="_blank" rel="noopener noreferrer">
+    Read the {reportYear} report (PDF) →
+</a>
                 </div>
             </section>
 

@@ -23,8 +23,32 @@ const description = 'Memes from Dear Fort Smith.';
 
         <main>
             <section class="page-header">
-                <h1>Memes</h1>
+                <div class="page-heading">
+                    <h1>Memes</h1>
+                    <p class="page-subtitle">
+                        Showing 18 random memes.
+                        Hit shuffle for more!
+                    </p>
+                </div>
+
                 <button id="shuffleButton" type="button">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="m18 14 4 4-4 4" />
+                        <path d="m18 2 4 4-4 4" />
+                        <path d="M2 18h2.5c6 0 9-12 15-12H22" />
+                        <path d="M2 6h2.5c6 0 9 12 15 12H22" />
+                    </svg>
                     Shuffle
                 </button>
             </section>
@@ -67,7 +91,7 @@ const description = 'Memes from Dear Fort Smith.';
                 }
 
                 wall.replaceChildren(
-                    ...cards.slice(0, 64).map(
+                    ...cards.slice(0, 18).map(
                         (card) => card.cloneNode(true)
                     )
                 );
@@ -89,14 +113,19 @@ const description = 'Memes from Dear Fort Smith.';
         padding: 3rem 1rem;
     }
 
-.page-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 2rem;
-    overflow: visible;
-}
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        overflow: visible;
+    }
+
+    .page-heading {
+        flex: 1;
+        min-width: 0;
+    }
 
     h1 {
         margin: 0;
@@ -105,19 +134,54 @@ const description = 'Memes from Dear Fort Smith.';
         color: var(--text);
     }
 
+    .page-subtitle {
+        margin: 0.8rem 0 0;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--text);
+        opacity: 0.75;
+    }
+
     button {
-        padding: 0.55rem 1.2rem;
-        border: 1px solid rgba(var(--accent-light), 0.22);
-        border-radius: 999px;
-        background: rgba(var(--accent), 0.2);
-        color: rgb(var(--accent-light));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        gap: 0.75rem;
+        padding: 0.9rem 1.75rem;
+        min-height: 52px;
+        border: 1px solid #eeeeee;
+        border-radius: 10px;
+        background: linear-gradient(
+            180deg,
+            #eeeeee 0%,
+            #bcbcbc 100%
+        );
+        color: #222222;
+        font-family: inherit;
+        font-size: 1.1rem;
         font-weight: 800;
         cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        transition: transform 160ms ease,
+                    box-shadow 160ms ease,
+                    background 160ms ease;
     }
 
     button:hover {
-        background: rgba(var(--accent), 0.3);
-        color: var(--text);
+        background: #ffffff;
+        color: #111111;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+    button:focus-visible {
+        outline: 3px solid rgb(var(--accent-light));
+        outline-offset: 4px;
     }
 
     .meme-wall {
@@ -160,6 +224,16 @@ const description = 'Memes from Dear Fort Smith.';
     @media (max-width: 720px) {
         main {
             padding: 2rem 1rem;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        button {
+            width: 100%;
         }
 
         .meme-wall {

@@ -6,7 +6,26 @@ import Header from '../components/Header.astro';
 const title = 'Playbook | Dear Fort Smith,';
 const description = 'My playbook for a safer, solvent, and productive city.';
 
-const platformCategories = [
+type Policy = {
+    id: string;
+    title: string;
+    text: string;
+    accomplished?: boolean;
+    statusNote?: string;
+    sourceUrl?: string;
+    sourceLabel?: string;
+    voteUrl?: string;
+    voteLabel?: string;
+};
+
+type PolicyCategory = {
+    id: string;
+    title: string;
+    description: string;
+    items: Policy[];
+};
+
+const platformCategories: PolicyCategory[] = [
         {
                 id: 'police-fire',
                 title: 'Police & Fire',
@@ -26,7 +45,10 @@ const platformCategories = [
                         {
                                 id: 'single-stair',
                                 title: 'Single Stair',
-                                text: 'Legalize single-stair buildings if they meet enhanced fire-safety, building-safety, and accessibility standards.',
+                                text: 'Legalize single-stair buildings that meet enhanced fire-safety, building-safety, and accessibility standards.',
+                                accomplished: true,
+                                statusNote: 'ICC model code milestone',
+                                sourceUrl: 'https://shop.iccsafe.org/2027-international-building-coder.html',
                         },
                         {
                                 id: 'smaller-trucks',
@@ -90,6 +112,16 @@ const platformCategories = [
                                 title: 'Infill First',
                                 text: 'Incentivize development in vacant lots and underused parcels before extending infrastructure outward.',
                         },
+                        {
+                                id: "starter-homes-small-lots",
+                                title: "Starter Homes on Smaller Lots",
+                                text: "Allow modest, affordable homes on smaller residential lots, especially where existing streets and utilities can already serve them.",
+                        },
+                        {
+                                id: "starter-homes-subdivisions",
+                                title: "Starter Homes in Subdivisions",
+                                text: "Allow new subdivisions to include smaller lots and modest homes, while requiring new development to cover its long-term infrastructure costs.",
+                        },
                 ],
         },
         {
@@ -117,6 +149,39 @@ const platformCategories = [
                                 id: 'balanced-budget',
                                 title: 'Growth Pays Its Own Way',
                                 text: 'New developments, extensions, and subdivisions should prove they can cover their long-term public costs.',
+                        },
+                        {
+                                id: "modular-homes",
+                                title: "Modular Homes",
+                                text: "Allow code-compliant modular homes wherever comparable site-built homes are permitted, reducing construction costs and regulatory barriers.",
+                        },
+                        {
+                                id: "yes-in-gods-backyard",
+                                title: "Yes in God's Backyard (YIGBY)",
+                                text: "Allow churches and other religious institutions to develop housing on underused land they already own, subject to applicable building and safety standards.",
+                        },
+                        {
+                                id: "preapproved-development-plans",
+                                title: "Preapproved Development Plans",
+                                text: "Publish a catalog of preapproved building plans for small homes, duplexes, ADUs, and other incremental development. Streamline permitting while retaining site-specific safety and infrastructure review.",
+                        },
+                        {
+                                id: "vape-shop-zoning",
+                                title: "Vape Shop Zoning",
+                                text: "Classify vape shops in the same category as liquor stores for zoning purposes.",
+                                accomplished: true,
+                                statusNote: "May 20, 2025",
+                                sourceUrl: "https://fortsmithar.granicus.com/DocumentViewer.php?file=fortsmithar_48c6649fd3e06b0381ca9673da98a7fe.pdf&view=1#page=3",
+                                sourceLabel: "Board minutes · Ordinance 41-25 · Passed 6–1 (pp. 4–7)",
+                        },
+                        {
+                                id: "minimum-lot-width",
+                                title: "35-Foot Minimum Lot Width",
+                                text: "Allow single- and two-family homes on thinner lots, allowing for more housing where it is needed most.",
+                                accomplished: true,
+                                statusNote: "December 19, 2023",
+                                sourceUrl: "https://fortsmithar.granicus.com/DocumentViewer.php?file=fortsmithar_2b0098aa56b370b2178a01ab32082673.pdf&view=1#page=4",
+                                sourceLabel: "Board minutes · Ordinance 101-23 · Passed 7–0 (pp. 4–5)",
                         },
                 ],
         },
@@ -230,6 +295,16 @@ const platformCategories = [
                                 title: 'Split-Rate Taxation (Land Value Tax)',
                                 text: 'Replace conventional property tax with a system that reduces the tax on buildings and stays revenue-neutral by increasing the tax on land.',
                         },
+                        {
+                                id: "homes-near-jobs",
+                                title: "Homes Near Jobs",
+                                text: "Allow more housing near major employment centers so workers can live closer to work, reducing commuting costs and pressure on transportation infrastructure.",
+                        },
+                        {
+                                id: "land-bank-authorization",
+                                title: "Land Bank Authorization",
+                                text: "Seek authority to establish a land bank that can return vacant, abandoned, or tax-delinquent property to productive use through transparent acquisition and disposition standards.",
+                        },
                 ],
         },
 ];
@@ -252,9 +327,29 @@ const platformCategories = [
                                 <article class="platform-card" id={`${category.id}-${item.id}`}>
                                     <div class="item-header">
                                         <h3>{item.title}</h3>
-                                        <a class="anchor-link" href={`#${category.id}-${item.id}`} aria-label={`Permanent link to ${item.title}`} title="Link to this platform">#</a>
+                                        <button class="copy-link" type="button"
+                                            data-policy-id={`${category.id}-${item.id}`}
+                                            aria-label={`Copy permanent link to ${item.title}`}
+                                            title="Copy link to this policy">
+                                            <span class="copy-label" aria-live="polite">#</span>
+                                        </button>
                                     </div>
+                                    {item.accomplished && (
+                                        <div class="policy-status">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <path d="m8 12 3 3 5-6" />
+                                            </svg>
+                                            <span>Accomplished{item.statusNote && ` · ${item.statusNote}`}</span>
+                                        </div>
+                                    )}
                                     <p>{item.text}</p>
+                                    {item.sourceUrl && (
+                                        <a class="policy-source" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel || 'View source'}</a>
+                                    )}
+                                    {item.voteUrl && (
+                                        <a class="policy-source" href={item.voteUrl} target="_blank" rel="noopener noreferrer">{item.voteLabel || 'View voting record'}</a>
+                                    )}
                                 </article>
                             ))}
                         </div>
@@ -263,6 +358,37 @@ const platformCategories = [
             </div>
         </main>
         <Footer />
+        <script>
+            const resetTimers = new WeakMap<HTMLButtonElement, number>();
+            document.querySelectorAll<HTMLButtonElement>('.copy-link').forEach((button) => {
+                button.addEventListener('click', async () => {
+                    const policyId = button.dataset.policyId;
+                    const label = button.querySelector('.copy-label');
+                    if (!policyId || !label) return;
+
+                    // Always share the public URL, even during local development.
+                    const url = new URL('https://dearfortsmith.org/playbook/');
+                    url.hash = policyId;
+                    try {
+                        await navigator.clipboard.writeText(url.href);
+                    } catch {
+                        // Allow manual copying when the browser denies clipboard access.
+                        window.prompt('Copy this policy link:', url.href);
+                        return;
+                    }
+
+                    const previousTimer = resetTimers.get(button);
+                    if (previousTimer !== undefined) window.clearTimeout(previousTimer);
+                    label.textContent = 'Copied!';
+                    button.classList.add('is-copied');
+                    resetTimers.set(button, window.setTimeout(() => {
+                        label.textContent = '#';
+                        button.classList.remove('is-copied');
+                        resetTimers.delete(button);
+                    }, 2000));
+                });
+            });
+        </script>
     </body>
 </html>
 
@@ -337,14 +463,18 @@ const platformCategories = [
 
     .item-header {
         display: flex;
-        align-items: baseline;
+        align-items: flex-start;
+        flex-wrap: nowrap;
         justify-content: space-between;
         gap: 0.75rem;
+        margin-bottom: 0.65rem;
         overflow: visible;
     }
 
     .platform-card h3 {
-        margin: 0 0 0.65rem;
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
         color: #eeeeee;
         font-size: 1.25rem;
         line-height: 1.25;
@@ -359,22 +489,62 @@ const platformCategories = [
         overflow-wrap: anywhere;
     }
 
-    .anchor-link {
+    .copy-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
+        min-height: 30px;
+        min-width: 30px;
+        padding: 0.15rem 0.35rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: transparent;
         color: #bcbcbc;
+        font: inherit;
         font-size: 1rem;
         font-weight: 700;
-        text-decoration: none;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
     }
 
-    .anchor-link:hover {
+    .copy-link:hover {
+        background: #343434;
+        border-color: #535353;
         color: #ffffff;
-        text-decoration: underline;
     }
 
-    .anchor-link:focus-visible {
+    .copy-link.is-copied {
+        color: #9bcca4;
+        font-size: 0.75rem;
+    }
+
+    .copy-link:focus-visible,
+    .policy-source:focus-visible {
         outline: 2px solid #cccccc;
         outline-offset: 3px;
+    }
+
+    .policy-status {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0 0 0.7rem;
+        color: #9bcca4;
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .policy-status svg { flex-shrink: 0; }
+
+    .policy-source {
+        display: table;
+        margin-top: 0.65rem;
+        color: #d2d2d2;
+        font-size: 0.8rem;
+        text-decoration: underline;
     }
 
     @media (max-width: 720px) {

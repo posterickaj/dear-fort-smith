@@ -6,7 +6,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-site: 'https://dearfortsmith.netlify.app',
+site: 'https://dearfortsmith.org',
 	integrations: [mdx(), sitemap()],
 	fonts: [
 		{

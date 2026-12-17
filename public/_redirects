@@ -1,2 +1,8 @@
+https://dearfortsmith.com/* https://dearfortsmith.org/:splat 301!
+https://www.dearfortsmith.com/* https://dearfortsmith.org/:splat 301!
+https://andyposterick.com/* https://dearfortsmith.org/:splat 301!
+https://www.andyposterick.com/* https://dearfortsmith.org/:splat 301!
+https://dearfortsmith.netlify.app/* https://dearfortsmith.org/:splat 301!
+
 /platform    /playbook/    301
 /platform/   /playbook/    301
